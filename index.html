@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎣 Мемная Рыбалка</title>
+    <style>
+      /* ========== БАЗОВЫЕ СТИЛИ ========== */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --bg-lake: linear-gradient(
+          180deg,
+          #1a472a 0%,
+          #2d5a3f 50%,
+          #1a3325 100%
+        );
+        --bg-camera: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        --bg-shop: linear-gradient(180deg, #2c1810 0%, #4a2c2a 100%);
+        --bg-jail: #0a0a0a;
+        --accent: #ffd700;
+        --danger: #ff4444;
+        --success: #44ff44;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        overflow: hidden;
+        background: var(--bg-lake);
+      }
+
+      /* ========== ЭКРАНЫ ========== */
+      .screen {
+        display: none;
+        width: 100%;
+        height: 100vh;
+        position: absolute;
+        top: 0;
+        left: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .screen.active {
+        display: flex;
+      }
+
+      /* ========== ГЛАВНОЕ МЕНЮ ========== */
+      #menu-screen {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      }
+
+      .title {
+        font-size: clamp(2rem, 8vw, 4rem);
+        color: var(--accent);
+        text-shadow:
+          3px 3px 0 #000,
+          -1px -1px 0 #ff6600;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+        text-align: center;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .menu-fish {
+        font-size: 5rem;
+        margin-bottom: 30px;
+        animation: swim 3s ease-in-out infinite;
+      }
+
+      @keyframes swim {
+        0%,
+        100% {
+          transform: translateX(-20px) rotate(-5deg);
+        }
+        50% {
+          transform: translateX(20px) rotate(5deg);
+        }
+      }
+
+      /* ========== КНОПКИ ========== */
+      .btn {
+        padding: 15px 30px;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: bold;
+        margin: 8px;
+        min-width: 200px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn:hover {
+        transform: scale(1.05);
+      }
+
+      .btn:active {
+        transform: scale(0.95);
+      }
+
+      .btn-primary {
+        background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+        color: white;
+        box-shadow: 0 4px 0 #1b5e20;
+      }
+
+      .btn-shop {
+        background: linear-gradient(180deg, #ff9800 0%, #f57c00 100%);
+        color: white;
+        box-shadow: 0 4px 0 #e65100;
+      }
+
+      .btn-camera {
+        background: linear-gradient(180deg, #9c27b0 0%, #6a1b9a 100%);
+        color: white;
+        box-shadow: 0 4px 0 #4a148c;
+      }
+
+      .btn-back {
+        background: linear-gradient(180deg, #607d8b 0%, #455a64 100%);
+        color: white;
+        box-shadow: 0 4px 0 #263238;
+      }
+
+      .btn-danger {
+        background: linear-gradient(180deg, #f44336 0%, #c62828 100%);
+        color: white;
+        box-shadow: 0 4px 0 #8e0000;
+      }
+
+      /* ========== ЭКРАН ОЗЕРА ========== */
+      #lake-screen {
+        background: var(--bg-lake);
+      }
+
+      .lake-visual {
+        width: 100%;
+        max-width: 400px;
+        height: 200px;
+        background: linear-gradient(
+          180deg,
+          #4fc3f7 0%,
+          #0288d1 50%,
+          #01579b 100%
+        );
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 20px;
+        border: 4px solid #1a472a;
+      }
+
+      .wave {
+        position: absolute;
+        width: 200%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0,
+          rgba(255, 255, 255, 0.1) 50px,
+          transparent 100px
+        );
+        animation: wave 4s linear infinite;
+      }
+
+      @keyframes wave {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      .float {
+        font-size: 2.5rem;
+        position: absolute;
+        left: 50%;
+        top: 30%;
+        transform: translateX(-50%);
+        transition: top 0.3s;
+        cursor: pointer;
+      }
+
+      .float.fishing {
+        animation: floatBob 1s ease-in-out infinite;
+      }
+
+      @keyframes floatBob {
+        0%,
+        100% {
+          top: 30%;
+        }
+        50% {
+          top: 35%;
+        }
+      }
+
+      .float.bite {
+        animation: bite 0.2s ease-in-out 3;
+      }
+
+      @keyframes bite {
+        0%,
+        100% {
+          transform: translateX(-50%) rotate(0deg);
+        }
+        25% {
+          transform: translateX(-50%) rotate(-15deg);
+        }
+        75% {
+          transform: translateX(-50%) rotate(15deg);
+        }
+      }
+
+      /* Полоска успеха */
+      .timing-bar {
+        width: 100%;
+        max-width: 300px;
+        height: 30px;
+        background: #333;
+        border-radius: 15px;
+        overflow: hidden;
+        margin: 20px 0;
+        display: none;
+        border: 3px solid #ffd700;
+      }
+
+      .timing-bar.active {
+        display: block;
+      }
+
+      .timing-zone {
+        position: absolute;
+        height: 100%;
+        background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+        border-radius: 12px;
+      }
+
+      .timing-cursor {
+        position: absolute;
+        width: 6px;
+        height: 100%;
+        background: #fff;
+        left: 50%;
+        box-shadow: 0 0 10px #fff;
+      }
+
+      .stats-bar {
+        display: flex;
+        gap: 20px;
+        font-size: 1.2rem;
+        color: white;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .stat {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 8px 16px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* ========== ЭКРАН КАМЕРЫ ========== */
+      #camera-screen {
+        background: var(--bg-camera);
+      }
+
+      .camera-frame {
+        width: 280px;
+        height: 280px;
+        border: 8px solid #333;
+        border-radius: 20px;
+        background: #1a1a1a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8rem;
+        position: relative;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow: 0 0 30px rgba(155, 89, 182, 0.5);
+      }
+
+      .camera-frame::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 20px;
+        height: 20px;
+        background: #444;
+        border-radius: 50%;
+      }
+
+      .camera-frame::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.3) 0%,
+          transparent 70%
+        );
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 0.1s;
+      }
+
+      .camera-frame.flash::after {
+        opacity: 1;
+      }
+
+      .tap-area {
+        width: 100%;
+        max-width: 400px;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        cursor: pointer;
+        border: 3px dashed rgba(255, 255, 255, 0.3);
+        position: relative;
+        overflow: visible;
+      }
+
+      .tap-area:active {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .money-popup {
+        position: absolute;
+        font-size: 1.5rem;
+        color: var(--success);
+        font-weight: bold;
+        pointer-events: none;
+        animation: popUp 1s ease-out forwards;
+        text-shadow: 2px 2px 0 #000;
+      }
+
+      @keyframes popUp {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-80px) scale(1.5);
+        }
+      }
+
+      /* ========== МАГАЗИН ========== */
+      #shop-screen {
+        background: var(--bg-shop);
+      }
+
+      .shop-title {
+        color: var(--accent);
+        font-size: 2rem;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 0 #000;
+      }
+
+      .shop-items {
+        width: 100%;
+        max-width: 500px;
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 10px;
+      }
+
+      .shop-item {
+        background: linear-gradient(180deg, #3e2723 0%, #281815 100%);
+        border: 3px solid #5d4037;
+        border-radius: 15px;
+        padding: 15px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.2s;
+      }
+
+      .shop-item:hover {
+        border-color: var(--accent);
+        transform: scale(1.02);
+      }
+
+      .shop-item.owned {
+        opacity: 0.5;
+        border-color: var(--success);
+      }
+
+      .shop-item-icon {
+        font-size: 3rem;
+      }
+
+      .shop-item-info {
+        flex: 1;
+      }
+
+      .shop-item-name {
+        color: var(--accent);
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      .shop-item-desc {
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+
+      .shop-item-price {
+        color: var(--success);
+        font-weight: bold;
+      }
+
+      /* ========== ИНВЕНТАРЬ ========== */
+      #inventory-screen {
+        background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      }
+
+      .inventory-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 10px;
+        width: 100%;
+        max-width: 400px;
+        max-height: 50vh;
+        overflow-y: auto;
+        padding: 10px;
+      }
+
+      .inventory-item {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+      }
+
+      .inventory-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .inventory-item.selected {
+        border-color: var(--accent);
+        box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+      }
+
+      .inventory-item.rare {
+        background: linear-gradient(180deg, #4a148c 0%, #311b92 100%);
+      }
+
+      .inventory-item.legendary {
+        background: linear-gradient(180deg, #b71c1c 0%, #7f0000 100%);
+        animation: legendaryGlow 2s infinite;
+      }
+
+      @keyframes legendaryGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 5px #ff0000;
+        }
+        50% {
+          box-shadow: 0 0 20px #ff0000;
+        }
+      }
+
+      .inventory-icon {
+        font-size: 2.5rem;
+      }
+
+      .inventory-count {
+        font-size: 0.8rem;
+        color: #aaa;
+      }
+
+      /* ========== ГАРАЖ И ДОМ ========== */
+      .property-section {
+        width: 100%;
+        max-width: 400px;
+        margin: 20px 0;
+      }
+
+      .property-title {
+        color: var(--accent);
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+      }
+
+      .property-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .property-item {
+        font-size: 3rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 10px;
+        animation: propertyPop 0.5s ease-out;
+      }
+
+      @keyframes propertyPop {
+        0% {
+          transform: scale(0);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* ========== ЭКРАН ТЮРЬМЫ ========== */
+      #jail-screen {
+        background: var(--bg-jail);
+      }
+
+      .jail-text {
+        color: #666;
+        font-size: 1.5rem;
+        text-align: center;
+        margin: 20px 0;
+        line-height: 1.6;
+      }
+
+      .jail-title {
+        color: var(--danger);
+        font-size: 3rem;
+        text-shadow: 0 0 20px var(--danger);
+        animation: jailFlicker 1s infinite;
+      }
+
+      @keyframes jailFlicker {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      .jail-bars {
+        font-size: 5rem;
+        color: #333;
+        margin: 20px 0;
+      }
+
+      .screen.shake {
+        animation: shake 0.5s ease-in-out;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-20px);
+        }
+        40% {
+          transform: translateX(20px);
+        }
+        60% {
+          transform: translateX(-10px);
+        }
+        80% {
+          transform: translateX(10px);
+        }
+      }
+
+      /* ========== МОДАЛЬНОЕ ОКНО ========== */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        max-width: 90%;
+        border: 4px solid var(--accent);
+        animation: modalPop 0.3s ease-out;
+      }
+
+      @keyframes modalPop {
+        0% {
+          transform: scale(0);
+        }
+        70% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .modal-icon {
+        font-size: 5rem;
+        margin-bottom: 15px;
+      }
+
+      .modal-title {
+        color: var(--accent);
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+      }
+
+      .modal-rarity {
+        color: #aaa;
+        font-size: 1rem;
+        margin-bottom: 15px;
+      }
+
+      /* ========== АДАПТИВНОСТЬ ========== */
+      @media (max-width: 480px) {
+        .btn {
+          padding: 12px 20px;
+          font-size: 1rem;
+          min-width: 160px;
+        }
+
+        .camera-frame {
+          width: 220px;
+          height: 220px;
+          font-size: 6rem;
+        }
+
+        .lake-visual {
+          height: 150px;
+        }
+
+        .title {
+          font-size: 2rem;
+        }
+      }
+
+      /* Скроллбар */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========== ГЛАВНОЕ МЕНЮ ========== -->
+    <div id="menu-screen" class="screen active">
+      <div class="title">🎣 Мемная Рыбалка</div>
+      <div class="menu-fish">🐟🐠🐡</div>
+      <button class="btn btn-primary" onclick="game.start()">🎮 Играть</button>
+      <button class="btn btn-shop" onclick="game.showShop()">🛒 Магазин</button>
+      <button class="btn btn-camera" onclick="game.showGarage()">
+        🏠 Гараж
+      </button>
+    </div>
+
+    <!-- ========== ЭКРАН ОЗЕРА ========== -->
+    <div id="lake-screen" class="screen">
+      <div class="stats-bar">
+        <div class="stat">💰 <span id="money">0</span></div>
+        <div class="stat">🎣 <span id="rod-name">Деревянная</span></div>
+        <div class="stat">🎒 <span id="mem-count">0</span> мемов</div>
+      </div>
+
+      <div class="lake-visual">
+        <div class="wave"></div>
+        <div id="float" class="float">🎣</div>
+      </div>
+
+      <button
+        id="fish-btn"
+        class="btn btn-primary"
+        onclick="fishing.startAutoFishing()"
+      >
+        ⚡ Авто-рыбалка
+      </button>
+      <button
+        id="stop-fish-btn"
+        class="btn btn-danger"
+        onclick="fishing.stopAutoFishing()"
+        style="display: none"
+      >
+        ⏹ Стоп
+      </button>
+      <button class="btn btn-camera" onclick="game.showInventory('lake')">
+        🎒 Инвентарь
+      </button>
+      <button class="btn btn-camera" onclick="game.showCamera()">
+        📷 Камера
+      </button>
+      <button class="btn btn-back" onclick="game.showMenu()">🏠 Меню</button>
+    </div>
+
+    <!-- ========== ЭКРАН КАМЕРЫ ========== -->
+    <div id="camera-screen" class="screen">
+      <div class="stats-bar">
+        <div class="stat">💰 <span id="camera-money">0</span></div>
+        <div class="stat">📸 Тапов: <span id="tap-count">0</span></div>
+      </div>
+
+      <div id="camera-frame" class="camera-frame">❓</div>
+      <div
+        id="camera-mem-name"
+        style="color: white; margin-bottom: 15px; font-size: 1.2rem"
+      >
+        Выберите мем в инвентаре
+      </div>
+
+      <div class="tap-area" id="tap-area" onclick="camera.tap(event)">
+        <span>👆 ТАП!</span>
+      </div>
+
+      <button class="btn btn-back" onclick="game.showLake()">
+        🎣 Вернуться к озеру
+      </button>
+    </div>
+
+    <!-- ========== МАГАЗИН ========== -->
+    <div id="shop-screen" class="screen">
+      <div class="shop-title">🛒 Магазин Удочек</div>
+      <div class="stats-bar">
+        <div class="stat">💰 <span id="shop-money">0</span></div>
+      </div>
+      <div class="shop-items" id="shop-items"></div>
+      <button class="btn btn-back" onclick="game.showMenu()">🏠 Назад</button>
+    </div>
+
+    <!-- ========== ИНВЕНТАРЬ ========== -->
+    <div id="inventory-screen" class="screen">
+      <div class="title" style="font-size: 1.5rem">🎒 Инвентарь</div>
+      <div class="stats-bar">
+        <div class="stat">💰 <span id="inv-money">0</span></div>
+      </div>
+      <div class="inventory-grid" id="inventory-grid"></div>
+      <div style="margin-top: 20px">
+        <button class="btn btn-camera" onclick="camera.setSelectedMem()">
+          📷 Поставить к камере
+        </button>
+        <button class="btn btn-back" onclick="game.showLake()">
+          🎣 Вернуться
+        </button>
+      </div>
+    </div>
+
+    <!-- ========== ГАРАЖ ========== -->
+    <div id="garage-screen" class="screen">
+      <div class="title" style="font-size: 1.5rem">🏠 Гараж и Недвижимость</div>
+      <div class="stats-bar">
+        <div class="stat">💰 <span id="garage-money">0</span></div>
+      </div>
+
+      <div class="property-section">
+        <div class="property-title">🚗 Транспорт</div>
+        <div class="property-grid" id="garage-grid"></div>
+      </div>
+
+      <div class="property-section">
+        <div class="property-title">🏠 Недвижимость</div>
+        <div class="property-grid" id="house-grid"></div>
+      </div>
+
+      <button class="btn btn-back" onclick="game.showMenu()">🏠 Назад</button>
+    </div>
+
+    <!-- ========== ТЮРЬМА ========== -->
+    <div id="jail-screen" class="screen">
+      <div class="jail-title">🚫 ТЮРЬМА</div>
+      <div class="jail-bars">🔒▓▓▓▓▓▓🔒</div>
+      <div class="jail-text">
+        Вас посадили за незаконную рыбалку<br />
+        на Мемном озере!<br /><br />
+        РКН конфисковал все удочки и мемы.<br />
+        На этот раз вы попались...
+      </div>
+      <button class="btn btn-danger" onclick="game.resetGame()">
+        🔄 Начать заново
+      </button>
+    </div>
+
+    <!-- ========== МОДАЛКА УЛОВА ========== -->
+    <div
+      id="catch-modal"
+      class="modal"
+      onclick="this.classList.remove('active')"
+    >
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-icon" id="catch-icon">🐟</div>
+        <div class="modal-title" id="catch-title">Поймано!</div>
+        <div class="modal-rarity" id="catch-rarity">Обычный</div>
+        <button
+          class="btn btn-primary"
+          onclick="
+            document.getElementById('catch-modal').classList.remove('active')
+          "
+        >
+          OK
+        </button>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * ========== КОНФИГУРАЦИЯ ИГРЫ ==========
+       */
+      const CONFIG = {
+        // Типы мемов
+        MEMES: {
+          // Обычные мемы
+          lit: { icon: "🔋", name: "Лит", rarity: "common", price: 10 },
+          energy: { icon: "⚡", name: "Энерджи", rarity: "common", price: 15 },
+          litvin: { icon: "💪", name: "Литвин", rarity: "common", price: 20 },
+          skuf: { icon: "🤓", name: "Скуф", rarity: "common", price: 25 },
+          zoomer: { icon: "📱", name: "Зумер", rarity: "common", price: 30 },
+
+          // Редкие мемы
+          durov: { icon: "🐦", name: "Дуров", rarity: "rare", price: 100 },
+          mask: { icon: "🚀", name: "Маск", rarity: "rare", price: 150 },
+          ilon: { icon: "🌕", name: "Илон", rarity: "rare", price: 200 },
+
+          // Легендарный (РКН)
+          rkn: { icon: "🚫", name: "РКН", rarity: "legendary", price: 0 },
+        },
+
+        // Удочки
+        RODS: {
+          wooden: {
+            name: "Деревянная",
+            price: 0,
+            icon: "🪵",
+            chance: { common: 100, rare: 0, legendary: 0 },
+          },
+          carbon: {
+            name: "Углепластик",
+            price: 500,
+            icon: "🎣",
+            chance: { common: 80, rare: 20, legendary: 0 },
+          },
+          quantum: {
+            name: "Квантовая",
+            price: 2000,
+            icon: "⚛️",
+            chance: { common: 60, rare: 39, legendary: 1 },
+          },
+          rkn_detector: {
+            name: "РКН-детектор",
+            price: 10000,
+            icon: "📡",
+            chance: { common: 40, rare: 50, legendary: 10 },
+          },
+        },
+
+        // Предметы за тапы
+        ITEMS: {
+          lamborghini: {
+            icon: "🏎️",
+            name: "Ламборгини",
+            price: 1000,
+            type: "garage",
+          },
+          bugatti: { icon: "🚗", name: "Бугатти", price: 3000, type: "garage" },
+          yacht: { icon: "🚤", name: "Яхта", price: 5000, type: "garage" },
+          house: { icon: "🏠", name: "Дом", price: 2000, type: "house" },
+          villa: { icon: "🏰", name: "Вилла", price: 8000, type: "house" },
+          palace: { icon: "🏛️", name: "Дворец", price: 20000, type: "house" },
+        },
+
+        // Настройки рыбалки
+        FISHING: {
+          minWait: 2000, // Минимум времени ожидания (мс)
+          maxWait: 5000, // Максимум времени ожидания
+          biteDuration: 1500, // Время на клев
+          timingSpeed: 2, // Скорость курсора
+        },
+
+        // Настройки камеры
+        CAMERA: {
+          baseEarnings: 10, // Базовая прибыль за тап
+          itemDropChance: 0.05, // 5% шанс выпадения предмета
+        },
+      };
+
+      /**
+       * ========== КЛАСС ИГРОКА ==========
+       */
+      class Player {
+        constructor() {
+          this.money = 0;
+          this.inventory = {}; // { memId: count }
+          this.ownedRods = ["wooden"];
+          this.currentRod = "wooden";
+          this.garage = [];
+          this.house = [];
+          this.tapSessionMoney = 0;
+        }
+
+        // Добавить мем в инвентарь
+        addMem(memId) {
+          this.inventory[memId] = (this.inventory[memId] || 0) + 1;
+        }
+
+        // Получить количество мема
+        getMemCount(memId) {
+          return this.inventory[memId] || 0;
+        }
+
+        // Купить удочку
+        buyRod(rodId) {
+          const rod = CONFIG.RODS[rodId];
+          if (this.money >= rod.price && !this.ownedRods.includes(rodId)) {
+            this.money -= rod.price;
+            this.ownedRods.push(rodId);
+            this.currentRod = rodId;
+            return true;
+          }
+          return false;
+        }
+
+        // Выбрать удочку
+        setRod(rodId) {
+          if (this.ownedRods.includes(rodId)) {
+            this.currentRod = rodId;
+            return true;
+          }
+          return false;
+        }
+
+        // Добавить предмет
+        addItem(itemId) {
+          const item = CONFIG.ITEMS[itemId];
+          if (item.type === "garage") {
+            this.garage.push(itemId);
+          } else if (item.type === "house") {
+            this.house.push(itemId);
+          }
+        }
+      }
+
+      /**
+       * ========== КЛАСС РЫБАЛКИ (ПОЛНОСТЬЮ АВТОМАТИЧЕСКАЯ) ==========
+       */
+      class FishingMinigame {
+        constructor() {
+          this.isFishing = false;
+          this.timeoutId = null;
+          this.autoFishInterval = null;
+        }
+
+        // Запустить авто-рыбалку
+        startAutoFishing() {
+          if (this.autoFishInterval) return;
+
+          // Показать/скрыть кнопки
+          document.getElementById("fish-btn").style.display = "none";
+          document.getElementById("stop-fish-btn").style.display =
+            "inline-block";
+
+          // Автоматически ловим каждые 3 секунды
+          this.autoFishInterval = setInterval(() => {
+            this.catchMem();
+          }, 3000);
+
+          // Сразу поймать первый мем
+          this.catchMem();
+
+          game.showNotification("🎣 Авто-рыбалка включена!", "#44ff44");
+        }
+
+        // Остановить авто-рыбалку
+        stopAutoFishing() {
+          if (this.autoFishInterval) {
+            clearInterval(this.autoFishInterval);
+            this.autoFishInterval = null;
+          }
+
+          // Показать/скрыть кнопки
+          document.getElementById("fish-btn").style.display = "inline-block";
+          document.getElementById("stop-fish-btn").style.display = "none";
+
+          game.showNotification("⏹ Авто-рыбалка остановлена", "#ffaa00");
+        }
+
+        // Автоматически поймать мем
+        catchMem() {
+          const rod = CONFIG.RODS[game.player.currentRod];
+          const rand = Math.random() * 100;
+
+          let rarity;
+          if (rand < rod.chance.legendary) {
+            rarity = "legendary";
+          } else if (rand < rod.chance.legendary + rod.chance.rare) {
+            rarity = "rare";
+          } else {
+            rarity = "common";
+          }
+
+          // Выбрать мем по редкости
+          const memsOfRarity = Object.entries(CONFIG.MEMES)
+            .filter(([_, mem]) => mem.rarity === rarity)
+            .map(([id, _]) => id);
+
+          const memId =
+            memsOfRarity[Math.floor(Math.random() * memsOfRarity.length)];
+
+          // Добавить мем игроку
+          game.player.addMem(memId);
+          game.saveGame();
+
+          // Анимация поимки
+          const float = document.getElementById("float");
+          float.classList.add("bite");
+          float.textContent = "🐟";
+
+          setTimeout(() => {
+            float.classList.remove("bite");
+            float.textContent = "🎣";
+          }, 500);
+
+          // Показать модалку (быстро закрывается при авто-режиме)
+          const mem = CONFIG.MEMES[memId];
+          this.showQuickCatch(mem, memId);
+
+          // Проверить на РКН
+          if (memId === "rkn") {
+            this.stopAutoFishing();
+            setTimeout(() => game.showJail(), 500);
+          }
+        }
+
+        // Быстрое уведомление об улове (без модалки)
+        showQuickCatch(mem, memId) {
+          const float = document.getElementById("float");
+
+          // Показываем уведомление вместо модалки
+          const rarityEmoji = {
+            common: "",
+            rare: "✨",
+            legendary: "🌟",
+          };
+
+          game.showNotification(
+            `${rarityEmoji[mem.rarity]} Пойман: ${mem.icon} ${mem.name}`,
+            mem.rarity === "legendary"
+              ? "#ff4444"
+              : mem.rarity === "rare"
+                ? "#aa44ff"
+                : "#fff",
+          );
+        }
+
+        // Показать модалку улова
+        showCatchModal(mem, memId) {
+          const modal = document.getElementById("catch-modal");
+          document.getElementById("catch-icon").textContent = mem.icon;
+          document.getElementById("catch-title").textContent = mem.name;
+
+          const rarityText = {
+            common: "Обычный",
+            rare: "Редкий",
+            legendary: "ЛЕГЕНДАРНЫЙ!",
+          };
+          document.getElementById("catch-rarity").textContent =
+            rarityText[mem.rarity];
+          document.getElementById("catch-rarity").style.color =
+            mem.rarity === "legendary"
+              ? "#ff4444"
+              : mem.rarity === "rare"
+                ? "#aa44ff"
+                : "#aaa";
+
+          modal.classList.add("active");
+        }
+
+        // Старая функция для совместимости
+        startFishing() {
+          this.startAutoFishing();
+        }
+      }
+
+      /**
+       * ========== КЛАСС КАМЕРЫ ==========
+       */
+      class Camera {
+        constructor() {
+          this.selectedMem = null;
+          this.tapCount = 0;
+        }
+
+        // Установить выбранный мем
+        selectMem(memId) {
+          this.selectedMem = memId;
+          const mem = CONFIG.MEMES[memId];
+
+          document.getElementById("camera-frame").textContent = mem.icon;
+          document.getElementById("camera-mem-name").textContent = mem.name;
+          document.getElementById("camera-mem-name").style.color =
+            mem.rarity === "legendary"
+              ? "#ff4444"
+              : mem.rarity === "rare"
+                ? "#aa44ff"
+                : "#fff";
+        }
+
+        // Тап по экрану
+        tap(event) {
+          if (!this.selectedMem) {
+            game.showNotification(
+              "Сначала выберите мем в инвентаре!",
+              "#ffaa00",
+            );
+            return;
+          }
+
+          this.tapCount++;
+
+          const mem = CONFIG.MEMES[this.selectedMem];
+          const earnings =
+            CONFIG.CAMERA.baseEarnings *
+            (mem.rarity === "rare" ? 3 : mem.rarity === "legendary" ? 10 : 1);
+
+          game.player.money += earnings;
+          game.player.tapSessionMoney += earnings;
+
+          // Обновить UI
+          document.getElementById("camera-money").textContent =
+            game.player.money;
+          document.getElementById("tap-count").textContent = this.tapCount;
+
+          // Эффект вспышки
+          const frame = document.getElementById("camera-frame");
+          frame.classList.add("flash");
+          setTimeout(() => frame.classList.remove("flash"), 100);
+
+          // Вылетающие цифры
+          this.showMoneyPopup(event, earnings);
+
+          // Шанс выпадения предмета
+          if (Math.random() < CONFIG.CAMERA.itemDropChance) {
+            this.dropItem();
+          }
+
+          game.saveGame();
+        }
+
+        // Показать всплывающие деньги
+        showMoneyPopup(event, amount) {
+          const popup = document.createElement("div");
+          popup.className = "money-popup";
+          popup.textContent = "+" + amount;
+
+          const rect = event.target.getBoundingClientRect();
+          popup.style.left = event.clientX - rect.left + "px";
+          popup.style.top = event.clientY - rect.top + "px";
+
+          event.target.appendChild(popup);
+
+          setTimeout(() => popup.remove(), 1000);
+        }
+
+        // Выпадение предмета
+        dropItem() {
+          const items = Object.keys(CONFIG.ITEMS);
+          const itemId = items[Math.floor(Math.random() * items.length)];
+          const item = CONFIG.ITEMS[itemId];
+
+          game.player.addItem(itemId);
+          game.saveGame();
+
+          game.showNotification(
+            `Выпал предмет: ${item.icon} ${item.name}!`,
+            "#ffd700",
+          );
+        }
+
+        // Установить мем из инвентаря
+        setSelectedMem() {
+          // Показать инвентарь для выбора
+          game.showInventory("camera");
+        }
+      }
+
+      /**
+       * ========== ГЛАВНЫЙ КЛАСС ИГРЫ ==========
+       */
+      class Game {
+        constructor() {
+          this.player = new Player();
+          this.fishing = new FishingMinigame();
+          this.camera = new Camera();
+          this.loadGame();
+        }
+
+        // Сохранить игру
+        saveGame() {
+          try {
+            const data = {
+              money: this.player.money,
+              inventory: this.player.inventory,
+              ownedRods: this.player.ownedRods,
+              currentRod: this.player.currentRod,
+              garage: this.player.garage,
+              house: this.player.house,
+            };
+            localStorage.setItem("meme_fishing_save", JSON.stringify(data));
+          } catch (e) {
+            console.warn("Не удалось сохранить игру:", e);
+          }
+        }
+
+        // Загрузить игру
+        loadGame() {
+          try {
+            const data = localStorage.getItem("meme_fishing_save");
+            if (data) {
+              const parsed = JSON.parse(data);
+              this.player.money = parsed.money || 0;
+              this.player.inventory = parsed.inventory || {};
+              this.player.ownedRods = parsed.ownedRods || ["wooden"];
+              this.player.currentRod = parsed.currentRod || "wooden";
+              this.player.garage = parsed.garage || [];
+              this.player.house = parsed.house || [];
+            }
+          } catch (e) {
+            console.warn("Не удалось загрузить игру:", e);
+          }
+        }
+
+        // Сбросить игру
+        resetGame() {
+          localStorage.removeItem("meme_fishing_save");
+          this.player = new Player();
+          this.fishing = new FishingMinigame();
+          this.camera = new Camera();
+          this.showMenu();
+        }
+
+        // Показать уведомление
+        showNotification(text, color = "#fff") {
+          const notification = document.createElement("div");
+          notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: ${color};
+                    color: #000;
+                    padding: 15px 30px;
+                    border-radius: 10px;
+                    font-weight: bold;
+                    z-index: 1000;
+                    animation: popUp 1s ease-out forwards;
+                `;
+          notification.textContent = text;
+          document.body.appendChild(notification);
+          setTimeout(() => notification.remove(), 1000);
+        }
+
+        // Переключение экранов
+        showScreen(screenId) {
+          document
+            .querySelectorAll(".screen")
+            .forEach((s) => s.classList.remove("active"));
+          document.getElementById(screenId).classList.add("active");
+        }
+
+        // Обновить UI
+        updateUI() {
+          const money = this.player.money;
+          const rod = CONFIG.RODS[this.player.currentRod];
+
+          // Посчитать общее количество мемов
+          const totalMems = Object.values(this.player.inventory).reduce(
+            (a, b) => a + b,
+            0,
+          );
+
+          document
+            .querySelectorAll(
+              "#money, #shop-money, #inv-money, #garage-money, #camera-money",
+            )
+            .forEach((el) => (el.textContent = money));
+
+          document.getElementById("rod-name").textContent = rod.name;
+          document.getElementById("mem-count").textContent = totalMems;
+        }
+
+        // ========== ЭКРАНЫ ==========
+
+        start() {
+          this.updateUI();
+          this.showLake();
+        }
+
+        showMenu() {
+          this.updateUI();
+          this.showScreen("menu-screen");
+        }
+
+        showLake() {
+          this.updateUI();
+          this.showScreen("lake-screen");
+        }
+
+        showCamera() {
+          this.updateUI();
+          this.camera.tapCount = 0;
+          document.getElementById("tap-count").textContent = "0";
+
+          if (this.camera.selectedMem) {
+            this.camera.selectMem(this.camera.selectedMem);
+          } else {
+            document.getElementById("camera-frame").textContent = "❓";
+            document.getElementById("camera-mem-name").textContent =
+              "Выберите мем в инвентаре";
+          }
+
+          this.showScreen("camera-screen");
+        }
+
+        showShop() {
+          this.updateUI();
+          this.renderShop();
+          this.showScreen("shop-screen");
+        }
+
+        showInventory(fromScreen = "lake") {
+          this.inventoryFrom = fromScreen;
+          this.renderInventory();
+          this.showScreen("inventory-screen");
+        }
+
+        showGarage() {
+          this.updateUI();
+          this.renderGarage();
+          this.showScreen("garage-screen");
+        }
+
+        showJail() {
+          document.getElementById("lake-screen").classList.add("shake");
+          setTimeout(() => {
+            document.getElementById("lake-screen").classList.remove("shake");
+            this.showScreen("jail-screen");
+          }, 500);
+        }
+
+        // Рендер магазина
+        renderShop() {
+          const container = document.getElementById("shop-items");
+          container.innerHTML = "";
+
+          Object.entries(CONFIG.RODS).forEach(([rodId, rod]) => {
+            const isOwned = this.player.ownedRods.includes(rodId);
+            const isCurrent = this.player.currentRod === rodId;
+            const canBuy = this.player.money >= rod.price && !isOwned;
+
+            const item = document.createElement("div");
+            item.className = `shop-item ${isOwned ? "owned" : ""}`;
+            item.innerHTML = `
+                        <div class="shop-item-icon">${rod.icon}</div>
+                        <div class="shop-item-info">
+                            <div class="shop-item-name">${rod.name}</div>
+                            <div class="shop-item-desc">Шанс редких: ${rod.chance.rare}%</div>
+                            <div class="shop-item-price">${isOwned ? "✓ Куплено" : rod.price + " 💰"}</div>
+                        </div>
+                    `;
+
+            if (!isOwned && canBuy) {
+              item.style.cursor = "pointer";
+              item.onclick = () => {
+                if (this.player.buyRod(rodId)) {
+                  this.saveGame();
+                  this.updateUI();
+                  this.renderShop();
+                  this.showNotification("Удочка куплена!", "#44ff44");
+                }
+              };
+            } else if (!isOwned) {
+              item.style.opacity = "0.6";
+            } else if (isCurrent) {
+              item.innerHTML +=
+                '<div style="color: #44ff44; font-weight: bold;">★ Выбрана</div>';
+            }
+
+            container.appendChild(item);
+          });
+        }
+
+        // Рендер инвентаря
+        renderInventory() {
+          const container = document.getElementById("inventory-grid");
+          container.innerHTML = "";
+
+          const memEntries = Object.entries(this.player.inventory).filter(
+            ([_, count]) => count > 0,
+          );
+
+          if (memEntries.length === 0) {
+            container.innerHTML =
+              '<div style="color: #666; grid-column: 1/-1; text-align: center;">Пока ничего нет</div>';
+            return;
+          }
+
+          memEntries.forEach(([memId, count]) => {
+            const mem = CONFIG.MEMES[memId];
+            const isSelected = this.camera.selectedMem === memId;
+
+            const item = document.createElement("div");
+            item.className = `inventory-item ${mem.rarity} ${isSelected ? "selected" : ""}`;
+            item.innerHTML = `
+                        <div class="inventory-icon">${mem.icon}</div>
+                        <div class="inventory-count">x${count}</div>
+                    `;
+
+            item.onclick = () => {
+              if (this.inventoryFrom === "camera") {
+                this.camera.selectMem(memId);
+                this.showCamera();
+              } else {
+                // Просто выбрать для подсветки
+                this.camera.selectedMem = memId;
+                this.renderInventory();
+              }
+            };
+
+            container.appendChild(item);
+          });
+        }
+
+        // Рендер гаража
+        renderGarage() {
+          const garageGrid = document.getElementById("garage-grid");
+          const houseGrid = document.getElementById("house-grid");
+
+          garageGrid.innerHTML = "";
+          houseGrid.innerHTML = "";
+
+          if (this.player.garage.length === 0) {
+            garageGrid.innerHTML = '<div style="color: #666;">Пока пусто</div>';
+          } else {
+            this.player.garage.forEach((itemId) => {
+              const item = CONFIG.ITEMS[itemId];
+              const div = document.createElement("div");
+              div.className = "property-item";
+              div.textContent = item.icon;
+              div.title = item.name;
+              garageGrid.appendChild(div);
+            });
+          }
+
+          if (this.player.house.length === 0) {
+            houseGrid.innerHTML = '<div style="color: #666;">Пока пусто</div>';
+          } else {
+            this.player.house.forEach((itemId) => {
+              const item = CONFIG.ITEMS[itemId];
+              const div = document.createElement("div");
+              div.className = "property-item";
+              div.textContent = item.icon;
+              div.title = item.name;
+              houseGrid.appendChild(div);
+            });
+          }
+        }
+      }
+
+      // ========== ИНИЦИАЛИЗАЦИЯ ==========
+      const game = new Game();
+      const fishing = game.fishing;
+      const camera = game.camera;
+    </script>
+  </body>
+</html>
